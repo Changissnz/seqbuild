@@ -167,6 +167,36 @@ class PRNGIOStatsMethods(unittest.TestCase):
         L2 = np.round(L2) 
         assert np.all(np.isclose(L,L2))
 
+    """
+    demonstrates a case where the same replication instruction produces 
+    PRNGs with different outputs.
+
+    Suspect of problem is technical Python floating point calculations.
+    """
+    def test__SBPRNGReplicator__exec__case6(self):
+        X2 = [[1020.11925, 988.75297, 791.05202, 1279.74101], ['idforest'], \
+            ['lcg'],['ssino'],['+', -1],[(-1000,1000)],['idforest'],[(-1000,1000)]]
+
+        S0 = SBPRNGReplicator(X2)
+        H0 = S0.exec()
+
+        S1 = SBPRNGReplicator(X2)
+        H1 = S1.exec()
+
+        S2 = SBPRNGReplicator(X2)
+        H2 = S2.exec()
+
+        S3 = SBPRNGReplicator(X2)
+        H3 = S3.exec()
+
+        r0_ = np.round([H0() for _ in range(10)],5) 
+        r1_ = np.round([H1() for _ in range(10)],5) 
+        r2_ = np.round([H2() for _ in range(10)],5) 
+        r3_ = np.round([H3() for _ in range(10)],5) 
+
+        assert not np.any(np.isclose(r0_,r1_))
+        assert not np.any(np.isclose(r1_,r2_))
+        assert not np.any(np.isclose(r2_,r3_))
 
 
         

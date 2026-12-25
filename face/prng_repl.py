@@ -56,13 +56,13 @@ A class to replicate any PRNG in Seqbuld that is produced through:
   parameter (done through function<one_X_random_struct>),
 - the merging of two or more PRNGs, in the running PRNG chain. 
 
+The `param_seq` is a sequence of elements that instruct this class on 
+how to reproduce the PRNG, in question. 
+
 NOTE: 
 The function<one_X_random_struct> simplifies the process for 
 instantiating many of the SeqBuild PRNGs, virtually all of which 
 require more than one parameter to instantiate. 
-
-The `param_seq` is a sequence of elements that instruct this class on 
-how to reproduce the PRNG, in question. 
 
 NOTE:
 Many of the SeqBuild PRNGs cannot be cloned into other instances through 
@@ -70,6 +70,18 @@ the simple Python standard library function `deepcopy`. This replicator
 can clone any SeqBuild PRNG, given the condition that they can be properly 
 described by a parameter sequence. And the parameter sequence, in turn, has 
 to follow rules specific to this replicator. 
+
+NOTE:
+There are cases of the same replication instruction that produces different 
+PRNGs, based on those PRNGs' differing outputs. This is most likely due to 
+Python's floating point problem. As of this time, developer has not gone 
+in-depth to the cause of this. 
+
+For example, a subcase of instructions I that leads to this replication problem 
+involves a generator G that uses a generator G_0, such that G_0 is a merging 
+of two or more generators through a series of pairwise operators. G_0 is 
+frequently an 'unstable' source generator, thereby leading to different 
+versions of G produced over multiple replications by I. 
 """
 class SBPRNGReplicator:
 
